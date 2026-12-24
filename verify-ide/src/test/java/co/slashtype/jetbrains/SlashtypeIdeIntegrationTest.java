@@ -8,7 +8,6 @@ import com.intellij.openapi.keymap.Keymap;
 import com.intellij.openapi.keymap.ex.KeymapManagerEx;
 import com.intellij.openapi.ui.TestDialog;
 import com.intellij.openapi.ui.TestDialogManager;
-import com.intellij.openapi.wm.RegisterToolWindowTask;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowAnchor;
 import com.intellij.openapi.wm.ToolWindowEP;
@@ -118,7 +117,9 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
         ToolWindowManager mgr = ToolWindowManager.getInstance(getProject());
         ToolWindow tw = mgr.getToolWindow("Slashtype");
         if (tw == null) {
-            tw = mgr.registerToolWindow(RegisterToolWindowTask.closable("Slashtype", ToolWindowAnchor.RIGHT));
+            @SuppressWarnings("deprecation")
+            ToolWindow reg = mgr.registerToolWindow("Slashtype", true, ToolWindowAnchor.RIGHT);
+            tw = reg;
         }
         new SlashtypeToolWindowFactory().createToolWindowContent(getProject(), tw);
         assertTrue("Slashtype ToolWindow must have at least one content panel", tw.getContentManager().getContentCount() >= 1);
