@@ -26,3 +26,5 @@ Fast `/keyword` text expansion and synced snippet library for **IntelliJ IDEA, W
 ## License
 
 MIT, © 2026 O-mega Enterprise, Inc.
+- **Obsidian (Desktop & Mobile):** [founden-bot/slashtype-obsidian](https://github.com/founden-bot/slashtype-obsidian) ([slashtype.co/obsidian](https://slashtype.co/obsidian))
+- **Logseq:** [founden-bot/slashtype-logseq](https://github.com/founden-bot/slashtype-logseq) ([slashtype.co/logseq](https://slashtype.co/logseq))
