@@ -1,5 +1,6 @@
 package co.slashtype.jetbrains;
 
+import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
@@ -9,6 +10,7 @@ import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.openapi.vfs.VirtualFile;
 
@@ -19,6 +21,11 @@ import java.util.List;
  * Falls back to the searchable Quick Insert dialog if no matching /keyword is at the caret.
  */
 public final class ExpandSnippetAction extends AnAction implements DumbAware {
+    @Override
+    public ActionUpdateThread getActionUpdateThread() {
+        return ActionUpdateThread.BGT;
+    }
+
     @Override
     public void actionPerformed(AnActionEvent e) {
         Project project = e.getProject();
@@ -50,13 +57,23 @@ public final class ExpandSnippetAction extends AnAction implements DumbAware {
             return;
         }
 
-        String expanded = SlashtypeCore.expand(found.text, SlashtypeUi.buildContext(editor, file));
+        SlashtypeCore.ExpandedResult expanded = SlashtypeCore.expandWithCursor(found.text, SlashtypeUi.buildContext(editor, file));
+        if (!SlashtypeUi.isEditable(doc, file)) {
+            SlashtypeUi.copyToClipboard(expanded.text);
+            Messages.showInfoMessage(
+                project,
+                "This file is read-only. Copied \"" + found.keyword + "\" to your clipboard instead.",
+                "Slashtype"
+            );
+            return;
+        }
+
         int replaceStart = lineStart + match.startInLine;
         int replaceEnd = lineStart + match.endInLine;
 
         WriteCommandAction.runWriteCommandAction(project, () -> {
-            doc.replaceString(replaceStart, replaceEnd, expanded);
-            caret.moveToOffset(replaceStart + expanded.length());
+            doc.replaceString(replaceStart, replaceEnd, expanded.text);
+            caret.moveToOffset(replaceStart + expanded.cursorOffset);
         });
     }
 }

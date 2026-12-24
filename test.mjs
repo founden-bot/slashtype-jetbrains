@@ -20,8 +20,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const classesOut = path.join(__dirname, "dist/classes");
-const zipPath = path.join(__dirname, "dist/Slashtype-JetBrains-1.0.0.zip");
-const jarPath = path.join(__dirname, "dist/stage/slashtype-jetbrains/lib/slashtype-jetbrains-1.0.0.jar");
+const zipPath = path.join(__dirname, "dist/Slashtype-JetBrains-1.0.1.zip");
+const jarPath = path.join(__dirname, "dist/stage/slashtype-jetbrains/lib/slashtype-jetbrains-1.0.1.jar");
 
 assert.ok(fs.existsSync(zipPath), "Missing built ZIP archive — run build.mjs first");
 assert.ok(fs.existsSync(jarPath), "Missing built JAR archive — run build.mjs first");
@@ -29,7 +29,7 @@ assert.ok(fs.existsSync(jarPath), "Missing built JAR archive — run build.mjs f
 // 1. Archive & bytecode audit
 const zipListing = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" }).trim().split("\n");
 assert.ok(
-  zipListing.includes("slashtype-jetbrains/lib/slashtype-jetbrains-1.0.0.jar"),
+  zipListing.includes("slashtype-jetbrains/lib/slashtype-jetbrains-1.0.1.jar"),
   `Unexpected ZIP entries: ${zipListing.join(", ")}`,
 );
 
@@ -54,8 +54,12 @@ assert.match(javapOut, /major version:\s*61/, "Expected Java 17 bytecode (major 
 const pluginXml = fs.readFileSync(path.join(__dirname, "resources/META-INF/plugin.xml"), "utf8");
 assert.match(pluginXml, /<id>co\.slashtype\.jetbrains<\/id>/);
 assert.match(pluginXml, /<name>Slashtype<\/name>/);
+assert.match(pluginXml, /<version>1\.0\.1<\/version>/);
 assert.match(pluginXml, /<depends>com\.intellij\.modules\.platform<\/depends>/);
 assert.match(pluginXml, /since-build="231"/);
+assert.match(pluginXml, /first-keystroke="alt shift SEMICOLON"/);
+assert.match(pluginXml, /first-keystroke="alt shift BACK_SLASH"/);
+assert.doesNotMatch(pluginXml, /control alt SLASH|control alt shift SLASH/, "Must not use clashing shortcuts");
 const iconSvg = fs.readFileSync(path.join(__dirname, "resources/META-INF/pluginIcon.svg"), "utf8");
 assert.match(iconSvg, /width="40" height="40"/);
 
@@ -151,6 +155,24 @@ public class Harness {
     String withClip = SlashtypeCore.expand("Ref: {clipboard}", ctx);
     eq(withClip, "Ref: CLIP-123", "Expand with clipboard");
     eq(clipReads.get(), 1, "Clipboard read once when {clipboard} present");
+
+    // Windows CRLF & bare CR normalization (DocumentImpl asserts zero \\r)
+    SlashtypeCore.ExpandContext crlfCtx = new SlashtypeCore.ExpandContext(
+      "Main.java",
+      "line1\\r\\nline2",
+      () -> "clip1\\r\\nclip2\\rclip3",
+      LocalDate.of(2026, 12, 24),
+      LocalTime.of(14, 45)
+    );
+    SlashtypeCore.ExpandedResult crlfRes = SlashtypeCore.expandWithCursor("A\\r\\n{selection}\\r\\n{clipboard}\\r\\nEnd", crlfCtx);
+    ok(crlfRes.text.indexOf('\\r') == -1, "Expanded text must contain zero CR characters");
+    eq(crlfRes.text, "A\\nline1\\nline2\\nclip1\\nclip2\\nclip3\\nEnd", "CRLF normalized to LF");
+
+    // {cursor} placement & stripping
+    SlashtypeCore.ExpandedResult curRes = SlashtypeCore.expandWithCursor("Hello {cursor}, welcome to {filename}! {cursor}", ctx);
+    eq(curRes.text, "Hello , welcome to BillingService.java! ", "{cursor} stripped cleanly");
+    eq(curRes.cursorOffset, 6, "{cursor} offset at first marker");
+    eq(SlashtypeCore.expand("Hi {cursor}there", ctx), "Hi there", "expand() strips {cursor}");
 
     // Local store + 20-snippet free cap
     Path storeDir = Paths.get(args[1]);

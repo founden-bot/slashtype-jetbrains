@@ -7,6 +7,7 @@ import com.intellij.openapi.editor.CaretModel;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
+import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
@@ -49,8 +50,18 @@ public final class SlashtypeUi {
         } catch (Exception ignored) {}
     }
 
+    public static boolean isEditable(Document doc, VirtualFile file) {
+        if (doc == null || !doc.isWritable()) return false;
+        VirtualFile resolved = file != null ? file : FileDocumentManager.getInstance().getFile(doc);
+        return resolved == null || resolved.isWritable();
+    }
+
     public static SlashtypeCore.ExpandContext buildContext(Editor editor, VirtualFile file) {
-        String filename = file != null ? file.getName() : "";
+        VirtualFile resolved = file;
+        if (resolved == null && editor != null) {
+            resolved = FileDocumentManager.getInstance().getFile(editor.getDocument());
+        }
+        String filename = resolved != null ? resolved.getName() : "";
         String selection = "";
         if (editor != null) {
             SelectionModel sel = editor.getSelectionModel();
@@ -68,9 +79,9 @@ public final class SlashtypeUi {
     }
 
     public static void insertIntoEditor(Project project, Editor editor, VirtualFile file, SlashtypeCore.Snippet snippet) {
-        String expanded = SlashtypeCore.expand(snippet.text, buildContext(editor, file));
+        SlashtypeCore.ExpandedResult expanded = SlashtypeCore.expandWithCursor(snippet.text, buildContext(editor, file));
         if (project == null || editor == null) {
-            copyToClipboard(expanded);
+            copyToClipboard(expanded.text);
             Messages.showInfoMessage(
                 project,
                 "Copied \"" + snippet.keyword + "\" to your clipboard (no active editor).",
@@ -78,19 +89,28 @@ public final class SlashtypeUi {
             );
             return;
         }
+        Document doc = editor.getDocument();
+        if (!isEditable(doc, file)) {
+            copyToClipboard(expanded.text);
+            Messages.showInfoMessage(
+                project,
+                "This file is read-only. Copied \"" + snippet.keyword + "\" to your clipboard instead.",
+                "Slashtype"
+            );
+            return;
+        }
         WriteCommandAction.runWriteCommandAction(project, () -> {
-            Document doc = editor.getDocument();
             SelectionModel sel = editor.getSelectionModel();
             CaretModel caret = editor.getCaretModel();
             if (sel.hasSelection()) {
                 int start = sel.getSelectionStart();
                 int end = sel.getSelectionEnd();
-                doc.replaceString(start, end, expanded);
-                caret.moveToOffset(start + expanded.length());
+                doc.replaceString(start, end, expanded.text);
+                caret.moveToOffset(start + expanded.cursorOffset);
             } else {
                 int offset = caret.getOffset();
-                doc.insertString(offset, expanded);
-                caret.moveToOffset(offset + expanded.length());
+                doc.insertString(offset, expanded.text);
+                caret.moveToOffset(offset + expanded.cursorOffset);
             }
         });
     }
@@ -263,7 +283,7 @@ public final class SlashtypeUi {
             null
         );
         String body = initialBody.isEmpty()
-            ? Messages.showInputDialog(project, "Snippet text (supports {filename}, {selection}, {clipboard}, {date}, {time}):", "Save Slashtype Snippet", null)
+            ? Messages.showInputDialog(project, "Snippet text (supports {filename}, {selection}, {clipboard}, {date}, {time}, {cursor}):", "Save Slashtype Snippet", null)
             : initialBody;
         if (body == null || body.isEmpty()) return;
 

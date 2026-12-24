@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const ARTIFACT_NAME = `Slashtype-JetBrains-${VERSION}.zip`;
 const JAR_NAME = `slashtype-jetbrains-${VERSION}.jar`;
 
@@ -40,11 +40,11 @@ const STUBS = {
   "com/intellij/openapi/project/DumbAware.java":
     "package com.intellij.openapi.project; public interface DumbAware {}",
   "com/intellij/openapi/vfs/VirtualFile.java":
-    "package com.intellij.openapi.vfs; public abstract class VirtualFile { public abstract String getName(); }",
+    "package com.intellij.openapi.vfs; public abstract class VirtualFile { public abstract String getName(); public abstract boolean isWritable(); }",
   "com/intellij/openapi/util/TextRange.java":
     "package com.intellij.openapi.util; public class TextRange { public TextRange(int startOffset, int endOffset) {} }",
   "com/intellij/openapi/editor/Document.java":
-    "package com.intellij.openapi.editor; import com.intellij.openapi.util.TextRange; public interface Document { int getLineNumber(int offset); int getLineStartOffset(int line); String getText(TextRange range); void replaceString(int startOffset, int endOffset, CharSequence s); void insertString(int offset, CharSequence s); }",
+    "package com.intellij.openapi.editor; import com.intellij.openapi.util.TextRange; public interface Document { int getLineNumber(int offset); int getLineStartOffset(int line); String getText(TextRange range); boolean isWritable(); void replaceString(int startOffset, int endOffset, CharSequence s); void insertString(int offset, CharSequence s); }",
   "com/intellij/openapi/editor/CaretModel.java":
     "package com.intellij.openapi.editor; public interface CaretModel { int getOffset(); void moveToOffset(int offset); }",
   "com/intellij/openapi/editor/SelectionModel.java":
@@ -57,10 +57,14 @@ const STUBS = {
     "package com.intellij.openapi.actionSystem; import com.intellij.openapi.editor.Editor; import com.intellij.openapi.project.Project; import com.intellij.openapi.vfs.VirtualFile; public final class CommonDataKeys { public static final DataKey<Editor> EDITOR = DataKey.create(\"editor\"); public static final DataKey<VirtualFile> VIRTUAL_FILE = DataKey.create(\"virtualFile\"); public static final DataKey<Project> PROJECT = DataKey.create(\"project\"); }",
   "com/intellij/openapi/actionSystem/AnActionEvent.java":
     "package com.intellij.openapi.actionSystem; import com.intellij.openapi.project.Project; public class AnActionEvent { public Project getProject() { return null; } public <T> T getData(DataKey<T> key) { return null; } }",
+  "com/intellij/openapi/actionSystem/ActionUpdateThread.java":
+    "package com.intellij.openapi.actionSystem; public enum ActionUpdateThread { BGT, EDT }",
   "com/intellij/openapi/actionSystem/AnAction.java":
-    "package com.intellij.openapi.actionSystem; public abstract class AnAction { public abstract void actionPerformed(AnActionEvent e); public void update(AnActionEvent e) {} }",
+    "package com.intellij.openapi.actionSystem; public abstract class AnAction { public abstract void actionPerformed(AnActionEvent e); public void update(AnActionEvent e) {} public ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; } }",
   "com/intellij/openapi/command/WriteCommandAction.java":
     "package com.intellij.openapi.command; import com.intellij.openapi.project.Project; public abstract class WriteCommandAction { public static void runWriteCommandAction(Project project, Runnable runnable) {} }",
+  "com/intellij/openapi/fileEditor/FileDocumentManager.java":
+    "package com.intellij.openapi.fileEditor; import com.intellij.openapi.editor.Document; import com.intellij.openapi.vfs.VirtualFile; public abstract class FileDocumentManager { public static FileDocumentManager getInstance() { return null; } public abstract VirtualFile getFile(Document document); }",
   "com/intellij/openapi/fileEditor/FileEditorManager.java":
     "package com.intellij.openapi.fileEditor; import com.intellij.openapi.editor.Editor; import com.intellij.openapi.project.Project; public abstract class FileEditorManager { public static FileEditorManager getInstance(Project project) { return null; } public abstract Editor getSelectedTextEditor(); }",
   "com/intellij/openapi/ui/Messages.java":
@@ -133,24 +137,26 @@ execFileSync("jar", ["cf", jarPath, "-C", classesOut, "."], { stdio: "inherit" }
 // 7. Package JetBrains plugin ZIP (slashtype-jetbrains/lib/slashtype-jetbrains-1.0.0.jar)
 execFileSync("zip", ["-rq", zipPath, "slashtype-jetbrains"], { cwd: stageDir, stdio: "inherit" });
 
-// 8. Mirror to apps/app/public/download/jetbrains and update release manifest
+// 8. Mirror to apps/app/public/download/jetbrains and update release manifest when inside monorepo
 const buf = fs.readFileSync(zipPath);
 const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
-const publicDir = path.join(repoRoot, "apps/app/public/download/jetbrains");
-fs.mkdirSync(publicDir, { recursive: true });
-fs.copyFileSync(zipPath, path.join(publicDir, ARTIFACT_NAME));
+if (fs.existsSync(path.join(repoRoot, "apps/shared/data"))) {
+  const publicDir = path.join(repoRoot, "apps/app/public/download/jetbrains");
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.copyFileSync(zipPath, path.join(publicDir, ARTIFACT_NAME));
 
-const releaseManifest = {
-  version: VERSION,
-  file: ARTIFACT_NAME,
-  sha256,
-  bytes: buf.length,
-  sinceBuild: "231",
-  builtAt: new Date().toISOString().slice(0, 10),
-};
-fs.writeFileSync(
-  path.join(repoRoot, "apps/shared/data/jetbrains-release.json"),
-  JSON.stringify(releaseManifest, null, 2) + "\n",
-);
+  const releaseManifest = {
+    version: VERSION,
+    file: ARTIFACT_NAME,
+    sha256,
+    bytes: buf.length,
+    sinceBuild: "231",
+    builtAt: new Date().toISOString().slice(0, 10),
+  };
+  fs.writeFileSync(
+    path.join(repoRoot, "apps/shared/data/jetbrains-release.json"),
+    JSON.stringify(releaseManifest, null, 2) + "\n",
+  );
+}
 
 console.log(`Built ${ARTIFACT_NAME} (${buf.length} bytes, sha256=${sha256})`);

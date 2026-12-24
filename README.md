@@ -4,17 +4,17 @@ Fast `/keyword` text expansion and synced snippet library for **IntelliJ IDEA, W
 
 ## Features
 
-- **Inline `/keyword` expansion** (`Ctrl+Alt+/`): Type `/pr`, `/review`, `/bug`, `/adr`, or any custom keyword and expand right at the caret. Never triggers inside URLs (`https://example.com/pr`) or file paths (`src/review.ts`).
-- **Quick Insert dialog** (`Ctrl+Alt+Shift+/`): Instant search across keywords, titles, and snippet text.
+- **Inline `/keyword` expansion** (`Alt+Shift+;` on Windows/Linux, `Option+Shift+;` on macOS): Type `/pr`, `/review`, `/bug`, `/adr`, or any custom keyword and expand right at the caret. Never triggers inside URLs (`https://example.com/pr`) or file paths (`src/review.ts`).
+- **Quick Insert dialog** (`Alt+Shift+\` on Windows/Linux, `Option+Shift+\` on macOS): Instant search across keywords, titles, and snippet text.
 - **Slashtype Tool Window**: Right-hand sidebar panel inside your IDE for 1-click insert, copy, add, and sync.
-- **Local developer placeholders**: `{filename}`, `{selection}`, `{clipboard}`, `{date}`, `{time}` expanded locally inside your IDE.
+- **Local developer placeholders**: `{filename}`, `{selection}`, `{clipboard}`, `{date}`, `{time}`, and `{cursor}` caret placement expanded locally inside your IDE (with Windows CRLF normalization and read-only file protection).
 - **Free offline + optional cloud sync**: Up to 20 local snippets offline with no account required. Optionally pair with a Slashtype Personal ($39 once for up to 5 computers) or Team ($240/yr flat for up to 25 computers) library at [https://slashtype.co/jetbrains](https://slashtype.co/jetbrains).
 
 ## Install from Disk (`.zip`)
 
-1. Download `Slashtype-JetBrains-1.0.0.zip` from [https://slashtype.co/download/Slashtype-JetBrains.zip](https://slashtype.co/download/Slashtype-JetBrains.zip) or the latest GitHub Release.
+1. Download `Slashtype-JetBrains-1.0.1.zip` from [https://slashtype.co/download/Slashtype-JetBrains.zip](https://slashtype.co/download/Slashtype-JetBrains.zip) or the latest GitHub Release.
 2. In your JetBrains IDE, open **Settings / Preferences → Plugins → ⚙️ → Install Plugin from Disk…**
-3. Select `Slashtype-JetBrains-1.0.0.zip` and restart the IDE if prompted.
+3. Select `Slashtype-JetBrains-1.0.1.zip` and restart the IDE if prompted.
 
 ## Privacy
 

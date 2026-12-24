@@ -156,21 +156,41 @@ public final class SlashtypeCore {
         return out;
     }
 
+    public static final class ExpandedResult {
+        public final String text;
+        public final int cursorOffset;
+
+        public ExpandedResult(String text, int cursorOffset) {
+            this.text = text;
+            this.cursorOffset = cursorOffset;
+        }
+    }
+
     /**
-     * Expands supported local placeholders.
+     * Normalizes Windows CRLF (\r\n) and bare CR (\r) to LF (\n), which IntelliJ's
+     * DocumentImpl.insertString and replaceString require.
+     */
+    public static String normalizeLineEndings(String s) {
+        if (s == null || s.isEmpty()) return "";
+        if (s.indexOf('\r') < 0) return s;
+        return s.replace("\r\n", "\n").replace('\r', '\n');
+    }
+
+    /**
+     * Expands supported local placeholders, normalizes line endings to LF, and resolves {cursor}.
      * Privacy guarantee: clipboardSupplier is invoked ONLY if template contains "{clipboard}".
      */
-    public static String expand(String template, ExpandContext ctx) {
-        if (template == null) return "";
-        String out = template;
+    public static ExpandedResult expandWithCursor(String template, ExpandContext ctx) {
+        if (template == null) return new ExpandedResult("", 0);
+        String out = normalizeLineEndings(template);
         if (out.contains("{filename}")) {
-            out = out.replace("{filename}", ctx.filename);
+            out = out.replace("{filename}", normalizeLineEndings(ctx.filename));
         }
         if (out.contains("{selection}")) {
-            out = out.replace("{selection}", ctx.selection);
+            out = out.replace("{selection}", normalizeLineEndings(ctx.selection));
         }
         if (out.contains("{clipboard}")) {
-            String clip = ctx.clipboardSupplier == null ? "" : safeString(ctx.clipboardSupplier.get());
+            String clip = ctx.clipboardSupplier == null ? "" : normalizeLineEndings(safeString(ctx.clipboardSupplier.get()));
             out = out.replace("{clipboard}", clip);
         }
         if (out.contains("{date}")) {
@@ -179,7 +199,20 @@ public final class SlashtypeCore {
         if (out.contains("{time}")) {
             out = out.replace("{time}", ctx.time.format(DateTimeFormatter.ofPattern("HH:mm")));
         }
-        return out;
+        out = normalizeLineEndings(out);
+        int cursorIdx = out.indexOf("{cursor}");
+        if (cursorIdx >= 0) {
+            String cleaned = out.replace("{cursor}", "");
+            return new ExpandedResult(cleaned, Math.min(cursorIdx, cleaned.length()));
+        }
+        return new ExpandedResult(out, out.length());
+    }
+
+    /**
+     * Expands supported local placeholders (stripping {cursor} and normalizing line endings to LF).
+     */
+    public static String expand(String template, ExpandContext ctx) {
+        return expandWithCursor(template, ctx).text;
     }
 
     private static String safeString(String s) {
