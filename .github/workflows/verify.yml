@@ -66,4 +66,4 @@ jobs:
       - name: Run real IntelliJ IDEA 2023.1.7 Platform integration tests
         working-directory: verify-ide
         run: |
-          xvfb-run -a gradle test --no-daemon --stacktrace
+          xvfb-run -a gradle test --no-daemon

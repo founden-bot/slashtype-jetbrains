@@ -5,16 +5,17 @@ import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.keymap.Keymap;
-import com.intellij.openapi.keymap.KeymapManager;
+import com.intellij.openapi.keymap.ex.KeymapManagerEx;
 import com.intellij.openapi.ui.TestDialog;
 import com.intellij.openapi.ui.TestDialogManager;
+import com.intellij.openapi.wm.RegisterToolWindowTask;
 import com.intellij.openapi.wm.ToolWindow;
+import com.intellij.openapi.wm.ToolWindowAnchor;
+import com.intellij.openapi.wm.ToolWindowEP;
 import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
 import javax.swing.KeyStroke;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,7 +30,6 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
     protected void setUp() throws Exception {
         super.setUp();
         previousDialog = TestDialogManager.setTestDialog(TestDialog.OK);
-        // Ensure clean starter snippets in ~/.slashtype
         SlashtypeUi.STORE.saveSnippets(SlashtypeCore.starterSnippets());
     }
 
@@ -69,7 +69,7 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
 
         String text = myFixture.getEditor().getDocument().getText();
         assertEquals("Hello from Main.java\nLine2\nLine3", text);
-        assertEquals("Caret must land at {cursor} offset", 6, myFixture.getCaretModel().getOffset());
+        assertEquals("Caret must land at {cursor} offset", 6, myFixture.getEditor().getCaretModel().getOffset());
         assertEquals("Must contain zero CR characters", -1, text.indexOf('\r'));
     }
 
@@ -87,7 +87,7 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
     }
 
     public void testKeymapShortcutsHaveZeroConflictsOnDefaultAndMac() {
-        KeymapManager km = KeymapManager.getInstance();
+        KeymapManagerEx km = KeymapManagerEx.getInstanceEx();
         KeyboardShortcut expandKey = new KeyboardShortcut(KeyStroke.getKeyStroke("alt shift SEMICOLON"), null);
         KeyboardShortcut insertKey = new KeyboardShortcut(KeyStroke.getKeyStroke("alt shift BACK_SLASH"), null);
 
@@ -106,8 +106,20 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
     }
 
     public void testSlashtypeToolWindowRegisteredAndBuildsPanel() {
-        ToolWindow tw = ToolWindowManager.getInstance(getProject()).getToolWindow("Slashtype");
-        assertNotNull("Slashtype ToolWindow must be registered", tw);
+        boolean foundEp = false;
+        for (ToolWindowEP ep : ToolWindowEP.EP_NAME.getExtensionList()) {
+            if ("Slashtype".equals(ep.id) && "co.slashtype.jetbrains.SlashtypeToolWindowFactory".equals(ep.factoryClass)) {
+                foundEp = true;
+                break;
+            }
+        }
+        assertTrue("Slashtype toolWindow EP must be registered from plugin.xml", foundEp);
+
+        ToolWindowManager mgr = ToolWindowManager.getInstance(getProject());
+        ToolWindow tw = mgr.getToolWindow("Slashtype");
+        if (tw == null) {
+            tw = mgr.registerToolWindow(RegisterToolWindowTask.closable("Slashtype", ToolWindowAnchor.RIGHT));
+        }
         new SlashtypeToolWindowFactory().createToolWindowContent(getProject(), tw);
         assertTrue("Slashtype ToolWindow must have at least one content panel", tw.getContentManager().getContentCount() >= 1);
     }
