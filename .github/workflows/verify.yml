@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Build & unit-test Slashtype-JetBrains-1.0.1.zip
+      - name: Build & unit-test Slashtype-JetBrains-1.0.2.zip
         run: |
           node build.mjs
           node test.mjs
@@ -37,7 +37,7 @@ jobs:
         run: |
           java -Xmx2g -jar verifier-work/verifier-cli.jar check-plugin \
             -verification-reports-dir verifier-work/reports \
-            dist/Slashtype-JetBrains-1.0.1.zip \
+            dist/Slashtype-JetBrains-1.0.2.zip \
             verifier-work/ide-2023.1 \
             verifier-work/ide-latest | tee verifier-work/verifier.log
 

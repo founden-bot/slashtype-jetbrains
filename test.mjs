@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end verification suite for Slashtype for JetBrains IDEs (v1.0.0):
+ * End-to-end verification suite for Slashtype for JetBrains IDEs (v1.0.2):
  *  1. Compiles and runs a real JVM test harness against SlashtypeCore, SlashtypeStore, SlashtypeApiClient
  *     (URL/path trigger safety, placeholder expansion, privacy-lazy clipboard, 20-snippet free cap,
  *     local JSON persistence, and loopback HTTP /api/v1/snippets sync + create).
@@ -20,16 +20,16 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const classesOut = path.join(__dirname, "dist/classes");
-const zipPath = path.join(__dirname, "dist/Slashtype-JetBrains-1.0.1.zip");
-const jarPath = path.join(__dirname, "dist/stage/slashtype-jetbrains/lib/slashtype-jetbrains-1.0.1.jar");
+const zipPath = path.join(__dirname, "dist/Slashtype-JetBrains-1.0.2.zip");
+const jarPath = path.join(__dirname, "dist/stage/slashtype-jetbrains/lib/slashtype-jetbrains-1.0.2.jar");
 
-assert.ok(fs.existsSync(zipPath), "Missing built ZIP archive — run build.mjs first");
-assert.ok(fs.existsSync(jarPath), "Missing built JAR archive — run build.mjs first");
+assert.ok(fs.existsSync(zipPath), "Missing built ZIP archive: run build.mjs first");
+assert.ok(fs.existsSync(jarPath), "Missing built JAR archive: run build.mjs first");
 
 // 1. Archive & bytecode audit
 const zipListing = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" }).trim().split("\n");
 assert.ok(
-  zipListing.includes("slashtype-jetbrains/lib/slashtype-jetbrains-1.0.1.jar"),
+  zipListing.includes("slashtype-jetbrains/lib/slashtype-jetbrains-1.0.2.jar"),
   `Unexpected ZIP entries: ${zipListing.join(", ")}`,
 );
 
@@ -54,11 +54,11 @@ assert.match(javapOut, /major version:\s*61/, "Expected Java 17 bytecode (major 
 const pluginXml = fs.readFileSync(path.join(__dirname, "resources/META-INF/plugin.xml"), "utf8");
 assert.match(pluginXml, /<id>co\.slashtype\.jetbrains<\/id>/);
 assert.match(pluginXml, /<name>Slashtype<\/name>/);
-assert.match(pluginXml, /<version>1\.0\.1<\/version>/);
+assert.match(pluginXml, /<version>1\.0\.2<\/version>/);
 assert.match(pluginXml, /<depends>com\.intellij\.modules\.platform<\/depends>/);
 assert.match(pluginXml, /since-build="231"/);
 assert.match(pluginXml, /first-keystroke="alt shift SEMICOLON"/);
-assert.match(pluginXml, /first-keystroke="alt shift BACK_SLASH"/);
+assert.equal(pluginXml.match(/<keyboard-shortcut/g).length, 1, "One shortcut only: JetBrains IDEs use Alt+Shift+\\ themselves");
 assert.doesNotMatch(pluginXml, /control alt SLASH|control alt shift SLASH/, "Must not use clashing shortcuts");
 const iconSvg = fs.readFileSync(path.join(__dirname, "resources/META-INF/pluginIcon.svg"), "utf8");
 assert.match(iconSvg, /width="40" height="40"/);

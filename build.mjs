@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds Slashtype for JetBrains IDEs (v1.0.0) into a standard JetBrains plugin archive:
+ * Builds Slashtype for JetBrains IDEs into a standard JetBrains plugin archive:
  *   slashtype-jetbrains/lib/slashtype-jetbrains-1.0.0.jar
  * Compiles Java 17 bytecode (--release 17) against exact IntelliJ Platform 2023.1+ API stubs
  * (compile-only; NEVER bundled into the JAR).
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const ARTIFACT_NAME = `Slashtype-JetBrains-${VERSION}.zip`;
 const JAR_NAME = `slashtype-jetbrains-${VERSION}.jar`;
 

@@ -1,14 +1,14 @@
 <idea-plugin>
   <id>co.slashtype.jetbrains</id>
   <name>Slashtype</name>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
   <vendor email="hello@slashtype.co" url="https://slashtype.co">O-mega Enterprise, Inc.</vendor>
 
   <description><![CDATA[
     <p><strong>Slashtype</strong> brings fast <code>/keyword</code> text expansion and a synced snippet library to IntelliJ IDEA, WebStorm, PyCharm, PhpStorm, GoLand, Rider, DataGrip, CLion, RustRover, and Android Studio.</p>
     <ul>
       <li><strong>Inline expansion:</strong> Type <code>/pr</code>, <code>/review</code>, <code>/bug</code>, <code>/adr</code>, or any custom shortcut and press <strong>Alt+Shift+;</strong> (<strong>Option+Shift+;</strong> on macOS) or use Tools &rarr; Slashtype to expand right at the caret. Never triggers inside URLs or file paths.</li>
-      <li><strong>Sidebar tool window &amp; Quick Insert:</strong> Press <strong>Alt+Shift+\</strong> (<strong>Option+Shift+\</strong> on macOS) or open the right-hand Slashtype panel to search, preview, insert, or copy snippets.</li>
+      <li><strong>Sidebar tool window &amp; Quick Insert:</strong> Press the same <strong>Alt+Shift+;</strong> with no keyword before the caret, or open the right-hand Slashtype panel, to search, insert, or copy snippets.</li>
       <li><strong>Dynamic placeholders:</strong> Supports <code>{filename}</code>, <code>{selection}</code>, <code>{clipboard}</code>, <code>{date}</code>, <code>{time}</code>, and <code>{cursor}</code> caret placement filled locally inside your IDE.</li>
       <li><strong>Free offline, optional cloud sync:</strong> Includes 20 free local snippets with no account required. Optionally pair with a Slashtype Personal or Team library to sync one snippet library across JetBrains IDEs, VS Code, Cursor, Sublime Text, Mac, Windows, Slack, Gmail, and browsers.</li>
     </ul>
@@ -17,7 +17,8 @@
 
   <change-notes><![CDATA[
     <ul>
-      <li><strong>1.0.1:</strong> Replaced default keybindings with clash-free cross-platform shortcuts (<code>Alt+Shift+;</code> / <code>Option+Shift+;</code> to expand at caret, <code>Alt+Shift+\</code> / <code>Option+Shift+\</code> for Quick Insert), added <code>{cursor}</code> caret placement, normalized Windows CRLF line endings before document insertion, added read-only file protection (copies to clipboard cleanly on library sources), and declared <code>ActionUpdateThread.BGT</code>.</li>
+      <li><strong>1.0.2:</strong> One shortcut for everything: <code>Alt+Shift+;</code> (<code>Option+Shift+;</code> on macOS) expands the keyword before the caret, and opens the snippet search when there is none. The search closes with Escape and follows the arrow keys.</li>
+      <li><strong>1.0.1:</strong> New default shortcuts that work on every platform, added <code>{cursor}</code> caret placement, normalized Windows CRLF line endings before document insertion, added read-only file protection (copies to clipboard cleanly on library sources), and declared <code>ActionUpdateThread.BGT</code>.</li>
       <li><strong>1.0.0:</strong> Initial release with inline <code>/keyword</code> expansion, searchable Quick Insert dialog, Slashtype sidebar Tool Window, local placeholders, 20 free local snippets, and optional Slashtype cloud library sync.</li>
     </ul>
   ]]></change-notes>
@@ -44,9 +45,7 @@
       <action id="Slashtype.InsertSnippet"
               class="co.slashtype.jetbrains.InsertSnippetAction"
               text="Insert Snippet…"
-              description="Search and insert a Slashtype snippet at the caret">
-        <keyboard-shortcut keymap="$default" first-keystroke="alt shift BACK_SLASH"/>
-      </action>
+              description="Search and insert a Slashtype snippet at the caret"/>
       <action id="Slashtype.SaveSnippet"
               class="co.slashtype.jetbrains.SaveSnippetAction"
               text="Save Selection or New Snippet…"

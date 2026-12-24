@@ -88,7 +88,6 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
     public void testKeymapShortcutsHaveZeroConflictsOnDefaultAndMac() {
         KeymapManagerEx km = KeymapManagerEx.getInstanceEx();
         KeyboardShortcut expandKey = new KeyboardShortcut(KeyStroke.getKeyStroke("alt shift SEMICOLON"), null);
-        KeyboardShortcut insertKey = new KeyboardShortcut(KeyStroke.getKeyStroke("alt shift BACK_SLASH"), null);
 
         for (String name : List.of("$default", "Mac OS X 10.5+")) {
             Keymap keymap = km.getKeymap(name);
@@ -98,9 +97,7 @@ public class SlashtypeIdeIntegrationTest extends BasePlatformTestCase {
             assertTrue("Slashtype.ExpandAtCaret missing in " + name + ": " + expandIds, expandIds.contains("Slashtype.ExpandAtCaret"));
             assertEquals("Unexpected shortcut clash for ExpandAtCaret in " + name + ": " + expandIds, 1, expandIds.size());
 
-            List<String> insertIds = Arrays.asList(keymap.getActionIds(insertKey));
-            assertTrue("Slashtype.InsertSnippet missing in " + name + ": " + insertIds, insertIds.contains("Slashtype.InsertSnippet"));
-            assertEquals("Unexpected shortcut clash for InsertSnippet in " + name + ": " + insertIds, 1, insertIds.size());
+            assertEquals("InsertSnippet has no shortcut of its own in " + name, 0, keymap.getShortcuts("Slashtype.InsertSnippet").length);
         }
     }
 

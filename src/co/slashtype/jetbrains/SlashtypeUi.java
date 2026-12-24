@@ -117,7 +117,7 @@ public final class SlashtypeUi {
 
     public static void openQuickInsertDialog(Project project, Editor editor, VirtualFile file) {
         List<SlashtypeCore.Snippet> all = STORE.loadSnippets();
-        JDialog dialog = new JDialog((Frame) null, "Slashtype — Insert Snippet", true);
+        JDialog dialog = new JDialog((Frame) null, "Slashtype: Insert Snippet", true);
         dialog.setSize(520, 420);
         dialog.setLocationRelativeTo(null);
 
@@ -138,7 +138,7 @@ public final class SlashtypeUi {
             row.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
             row.setOpaque(true);
             row.setBackground(isSelected ? jList.getSelectionBackground() : jList.getBackground());
-            JLabel title = new JLabel(value.keyword + "  —  " + value.name);
+            JLabel title = new JLabel(value.keyword + "  ·  " + value.name);
             title.setFont(title.getFont().deriveFont(Font.BOLD));
             title.setForeground(isSelected ? jList.getSelectionForeground() : jList.getForeground());
             String preview = value.text.replace('\n', ' ');
@@ -202,15 +202,29 @@ public final class SlashtypeUi {
         footer.add(insertBtn);
         root.add(footer, BorderLayout.SOUTH);
 
+        // Escape closes the window, and the arrow keys walk the list while the search field keeps the focus.
+        int anywhere = JComponent.WHEN_IN_FOCUSED_WINDOW;
+        root.registerKeyboardAction(e -> dialog.dispose(), KeyStroke.getKeyStroke("ESCAPE"), anywhere);
+        search.registerKeyboardAction(e -> moveSelection(list, 1), KeyStroke.getKeyStroke("DOWN"), JComponent.WHEN_FOCUSED);
+        search.registerKeyboardAction(e -> moveSelection(list, -1), KeyStroke.getKeyStroke("UP"), JComponent.WHEN_FOCUSED);
+
         dialog.setContentPane(root);
         dialog.setVisible(true);
+    }
+
+    private static void moveSelection(JList<?> list, int by) {
+        int size = list.getModel().getSize();
+        if (size == 0) return;
+        int next = Math.max(0, Math.min(size - 1, list.getSelectedIndex() + by));
+        list.setSelectedIndex(next);
+        list.ensureIndexIsVisible(next);
     }
 
     public static void connectLibrary(Project project, Runnable onSynced) {
         BrowserUtil.browse(SlashtypeCore.PAIR_URL);
         String key = Messages.showInputDialog(
             project,
-            "Your browser opened slashtype.co/link?app=jetbrains.\nPaste your Slashtype app key below to sync your library:",
+            "Your browser opened the Apps & keys page on slashtype.co.\nMake a key for JetBrains there and paste it here:",
             "Connect Slashtype Library",
             null
         );
