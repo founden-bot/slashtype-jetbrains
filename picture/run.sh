@@ -52,10 +52,12 @@ sleep 18; shot 1-open
 key() { xdotool key --clearmodifiers "$@"; sleep 1; }
 at() { xdotool mousemove $(($1 * SCALE)) $(($2 * SCALE)) click 1; sleep 1; }
 run() { key ctrl+shift+a; sleep 2; xdotool type --delay 60 "$1"; sleep 3; key Return; sleep 3; }
-at 200 300; key ctrl+End
-xdotool key alt+shift+backslash; sleep 3; shot a1-xdotool-shortcut; xdotool search --name . getwindowname %@ 2>/dev/null | sort | uniq -c > $O/a1.txt; key Escape
-xdotool keydown Alt_L keydown Shift_L; sleep 0.2; xdotool key --clearmodifiers=0 backslash 2>/dev/null || true; xdotool keyup Shift_L keyup Alt_L; sleep 3; shot a2-held; key Escape
-xdotool keydown Alt_L keydown Shift_L; xdotool key 51; xdotool keyup Shift_L keyup Alt_L; sleep 3; shot a3-keycode; key Escape
-run 'Insert Snippet'; shot a4-from-action; xdotool search --name . getwindowname %@ 2>/dev/null | sort | uniq -c > $O/a4.txt; key Escape
-at 200 300; key ctrl+End; xdotool key alt+shift+semicolon; sleep 1; shot a5-semicolon
-xmodmap -pke | sed -n '40,60p' > $O/keys.txt; setxkbmap -query > $O/xkb.txt 2>&1
+at 720 60; run Slashtype; shot b0-panel
+at 200 300; key ctrl+End; key alt+shift+semicolon; sleep 2; shot b1-search
+key Escape; sleep 1; shot b2-escaped
+key alt+shift+semicolon; sleep 2; xdotool type --delay 80 bug; sleep 1; shot b3-typed-bug
+key BackSpace; key BackSpace; key BackSpace; key Down; sleep 1; shot b4-down
+key Return; sleep 2; shot b5-inserted-review
+key ctrl+z; key ctrl+z; sleep 1; key ctrl+End; xdotool type --delay 90 '/pr'; sleep 1; shot b6-keyword
+key alt+shift+semicolon; sleep 2; shot b7-expanded
+for j in $(find /opt/idea -name '*.jar'); do for x in $(unzip -Z1 $j '*.xml' 2>/dev/null); do unzip -p $j "$x" 2>/dev/null | grep -i -B3 'alt shift BACK_SLASH\|shift alt BACK_SLASH\|alt shift SEMICOLON\|shift alt SEMICOLON' | sed "s|^|$(basename $j) $x: |"; done; done > $O/taken.txt 2>&1
