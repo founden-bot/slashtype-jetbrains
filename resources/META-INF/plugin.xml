@@ -1,0 +1,63 @@
+<idea-plugin>
+  <id>co.slashtype.jetbrains</id>
+  <name>Slashtype</name>
+  <vendor email="hello@slashtype.co" url="https://slashtype.co">O-mega Enterprise, Inc.</vendor>
+
+  <description><![CDATA[
+    <p><strong>Slashtype</strong> brings fast <code>/keyword</code> text expansion and a synced snippet library to IntelliJ IDEA, WebStorm, PyCharm, PhpStorm, GoLand, Rider, DataGrip, CLion, RustRover, and Android Studio.</p>
+    <ul>
+      <li><strong>Inline expansion:</strong> Type <code>/pr</code>, <code>/review</code>, <code>/bug</code>, <code>/adr</code>, or any custom shortcut and press <strong>Ctrl+Alt+/</strong> (or Tools &rarr; Slashtype) to expand right at the caret. Never triggers inside URLs or file paths.</li>
+      <li><strong>Sidebar tool window:</strong> Search, preview, insert, or copy snippets from the right-hand Slashtype panel.</li>
+      <li><strong>Dynamic placeholders:</strong> Supports <code>{filename}</code>, <code>{selection}</code>, <code>{clipboard}</code>, <code>{date}</code>, and <code>{time}</code> filled locally inside your IDE.</li>
+      <li><strong>Free offline, optional cloud sync:</strong> Includes 20 free local snippets with no account required. Optionally pair with a Slashtype Personal or Team library to sync one snippet library across JetBrains IDEs, VS Code, Cursor, Mac, Windows, Slack, Gmail, and browsers.</li>
+    </ul>
+    <p>Privacy-first: Slashtype never scans your project, never reads unopened files, and reads the clipboard only when a snippet you insert contains <code>{clipboard}</code>.</p>
+  ]]></description>
+
+  <change-notes><![CDATA[
+    <ul>
+      <li><strong>1.0.0:</strong> Initial release with inline <code>/keyword</code> expansion, searchable Quick Insert dialog, Slashtype sidebar Tool Window, local placeholders (<code>{filename}</code>, <code>{selection}</code>, <code>{clipboard}</code>, <code>{date}</code>, <code>{time}</code>), 20 free local snippets, and optional Slashtype cloud library sync.</li>
+    </ul>
+  ]]></change-notes>
+
+  <idea-version since-build="231"/>
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Slashtype"
+                anchor="right"
+                icon="/META-INF/toolWindowIcon.svg"
+                factoryClass="co.slashtype.jetbrains.SlashtypeToolWindowFactory"/>
+  </extensions>
+
+  <actions>
+    <group id="Slashtype.Menu" text="Slashtype" description="Slashtype text expansion and snippet library" popup="true">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <action id="Slashtype.ExpandAtCaret"
+              class="co.slashtype.jetbrains.ExpandSnippetAction"
+              text="Expand /keyword at Caret"
+              description="Expand the /keyword immediately before the editor caret">
+        <keyboard-shortcut keymap="$default" first-keystroke="control alt SLASH"/>
+      </action>
+      <action id="Slashtype.InsertSnippet"
+              class="co.slashtype.jetbrains.InsertSnippetAction"
+              text="Insert Snippet…"
+              description="Search and insert a Slashtype snippet at the caret">
+        <keyboard-shortcut keymap="$default" first-keystroke="control alt shift SLASH"/>
+      </action>
+      <action id="Slashtype.SaveSnippet"
+              class="co.slashtype.jetbrains.SaveSnippetAction"
+              text="Save Selection or New Snippet…"
+              description="Save the selected text or a new snippet to Slashtype"/>
+      <separator/>
+      <action id="Slashtype.ConnectLibrary"
+              class="co.slashtype.jetbrains.ConnectLibraryAction"
+              text="Connect Cloud Library…"
+              description="Pair this IDE with your Slashtype library"/>
+      <action id="Slashtype.SyncLibrary"
+              class="co.slashtype.jetbrains.SyncLibraryAction"
+              text="Sync Snippets Now"
+              description="Refresh snippets from your connected Slashtype library"/>
+    </group>
+  </actions>
+</idea-plugin>
