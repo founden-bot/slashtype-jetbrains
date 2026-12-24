@@ -52,9 +52,10 @@ sleep 18; shot 1-open
 key() { xdotool key --clearmodifiers "$@"; sleep 1; }
 at() { xdotool mousemove $(($1 * SCALE)) $(($2 * SCALE)) click 1; sleep 1; }
 run() { key ctrl+shift+a; sleep 2; xdotool type --delay 60 "$1"; sleep 3; key Return; sleep 3; }
-run Slashtype; shot 2-panel
-key alt+1; sleep 2; shot 2b-project
-at 480 300; key ctrl+End; xdotool type --delay 90 '/pr'; sleep 1; shot 3-typed
-key alt+shift+semicolon; sleep 2; shot 4-expanded
-key alt+shift+backslash; sleep 3; shot 5-insert
-xdotool type --delay 80 'rev'; sleep 2; shot 6-insert-search; key Escape; sleep 1; shot 7-after; wmctrl -l
+at 200 300; key ctrl+End
+xdotool key alt+shift+backslash; sleep 3; shot a1-xdotool-shortcut; xdotool search --name . getwindowname %@ 2>/dev/null | sort | uniq -c > $O/a1.txt; key Escape
+xdotool keydown Alt_L keydown Shift_L; sleep 0.2; xdotool key --clearmodifiers=0 backslash 2>/dev/null || true; xdotool keyup Shift_L keyup Alt_L; sleep 3; shot a2-held; key Escape
+xdotool keydown Alt_L keydown Shift_L; xdotool key 51; xdotool keyup Shift_L keyup Alt_L; sleep 3; shot a3-keycode; key Escape
+run 'Insert Snippet'; shot a4-from-action; xdotool search --name . getwindowname %@ 2>/dev/null | sort | uniq -c > $O/a4.txt; key Escape
+at 200 300; key ctrl+End; xdotool key alt+shift+semicolon; sleep 1; shot a5-semicolon
+xmodmap -pke | sed -n '40,60p' > $O/keys.txt; setxkbmap -query > $O/xkb.txt 2>&1
